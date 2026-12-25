@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>定制开发作品集 — 数据可视化大屏 · 响应式官网 · 多维数据分析看板</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; background: #030816; }
+
+    /* Floating Switcher Bar (hidden when ?clean=1) */
+    .switcher {
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 999;
+      display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+      background: rgba(10, 15, 28, 0.88); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px; backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .switcher.hidden { display: none; }
+    .sw-btn {
+      border: none; background: transparent; color: #cbd5e1; padding: 6px 14px;
+      border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .sw-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .sw-btn.active { background: linear-gradient(90deg, #06b6d4, #6366f1); color: #fff; }
+    .sw-cta {
+      margin-left: 4px; text-decoration: none; font-size: 12px; font-weight: 800;
+      padding: 6px 13px; border-radius: 999px; color: #0b1120;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b); white-space: nowrap;
+    }
+
+    .view { display: none; width: 100vw; height: 100vh; overflow: hidden; }
+    .view.active { display: flex; flex-direction: column; }
+
+    /* ================= VIEW 1: CYBER COMMAND CENTER BIG SCREEN ================= */
+    #view1 {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.14), transparent 48%),
+        radial-gradient(circle at 12% 88%, rgba(59, 130, 246, 0.16), transparent 42%),
+        radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.12), transparent 42%),
+        #030816;
+      color: #e2f1ff;
+      padding: 14px 18px 16px;
+    }
+    .hud-header {
+      height: 58px; flex-shrink: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.25); padding-bottom: 8px; margin-bottom: 12px;
+      position: relative;
+    }
+    .hud-header::after {
+      content: ""; position: absolute; bottom: -2px; left: 32%; right: 32%; height: 2px;
+      background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+    }
+    .hud-badges { display: flex; gap: 10px; font-size: 12px; color: #67e8f9; align-items: center; }
+    .hud-pill { padding: 4px 10px; border: 1px solid rgba(0,240,255,0.35); background: rgba(0,240,255,0.08); border-radius: 4px; }
+    .hud-title {
+      font-size: 26px; font-weight: 900; letter-spacing: 0.08em; text-align: center;
+      background: linear-gradient(180deg, #ffffff 10%, #67e8f9 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
+    }
+    .hud-clock { text-align: right; font-family: ui-monospace, monospace; font-size: 14px; color: #93c5fd; font-weight: 700; }
+
+    .hud-grid { flex: 1; display: grid; grid-template-columns: 300px 1fr 310px; gap: 14px; min-height: 0; }
+    .hud-col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+    .hud-card {
+      background: rgba(6, 18, 42, 0.72); border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 6px; padding: 12px 14px; position: relative; display: flex; flex-direction: column; min-height: 0;
+      box-shadow: inset 0 0 24px rgba(0, 140, 255, 0.08);
+    }
+    .hud-card::before, .hud-card::after {
+      content: ""; position: absolute; width: 10px; height: 10px; border-color: #00f0ff; border-style: solid;
+    }
+    .hud-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .hud-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+    .hud-card-title {
+      font-size: 13.5px; font-weight: 800; color: #7dd3fc; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; letter-spacing: 0.04em;
+    }
+    .hud-card-title::before { content: "▌"; color: #00f0ff; margin-right: 6px; }
+    .hud-card-title span.sub { font-size: 11px; color: #64748b; font-weight: 600; margin-left: auto; }
+
+    .gauge-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; justify-items: center; flex: 1; }
+    .gauge-item { text-align: center; }
+    .gauge-label { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+
+    .bar-list { display: flex; flex-direction: column; gap: 10px; justify-content: center; flex: 1; }
+    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; }
+    .bar-meta strong { color: #38bdf8; font-family: ui-monospace, monospace; }
+    .bar-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #2563eb, #00f0ff); box-shadow: 0 0 10px rgba(0,240,255,0.5); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex-shrink: 0; }
+    .kpi-box {
+      background: linear-gradient(135deg, rgba(6, 24, 58, 0.9), rgba(10, 32, 74, 0.55));
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 6px; padding: 10px 14px;
+    }
+    .kpi-lbl { font-size: 11.5px; color: #93c5fd; margin-bottom: 4px; }
+    .kpi-val { font-size: 24px; font-weight: 900; font-family: ui-monospace, monospace; color: #fff; text-shadow: 0 0 14px rgba(0,240,255,0.35); }
+    .kpi-delta { font-size: 11px; color: #34d399; font-weight: 700; margin-top: 2px; }
+
+    .canvas-fill { width: 100%; height: 100%; flex: 1; min-height: 0; display: block; }
+
+    .order-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .order-table th { text-align: left; color: #38bdf8; padding: 5px 4px; border-bottom: 1px solid rgba(0,240,255,0.2); }
+    .order-table td { padding: 6px 4px; color: #cbd5e1; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .tag-ok { color: #34d399; background: rgba(16,185,129,0.14); padding: 1px 6px; border-radius: 3px; font-size: 10.5px; font-weight: 700; }
+
+    /* ================= VIEW 2: MODERN BENTO WEBSITE SHOWCASE ================= */
+    #view2 {
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(99, 102, 241, 0.28), transparent 45%),
+        radial-gradient(ellipse at 85% 15%, rgba(236, 72, 153, 0.20), transparent 40%),
+        #09090b;
+      color: #f4f4f5; padding: 24px 42px;
+    }
+    .bento-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px; border-radius: 14px; background: rgba(24,24,27,0.68);
+      border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); flex-shrink: 0;
+    }
+    .bento-brand { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .bento-dot { width: 12px; height: 12px; border-radius: 4px; background: linear-gradient(135deg, #6366f1, #ec4899); }
+    .bento-links { display: flex; gap: 24px; color: #a1a1aa; font-size: 13.5px; font-weight: 600; }
+    .bento-cta { padding: 8px 18px; border-radius: 9px; background: #fff; color: #09090b; font-size: 13px; font-weight: 800; }
+
+    .hero-block { text-align: center; padding: 28px 0 22px; flex-shrink: 0; }
+    .hero-chip {
+      display: inline-block; font-size: 12px; font-weight: 700; color: #c4b5fd;
+      border: 1px solid rgba(167,139,250,0.35); background: rgba(139,92,246,0.14);
+      padding: 5px 14px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .hero-h1 {
+      font-size: 46px; font-weight: 900; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 12px;
+      background: linear-gradient(95deg, #ffffff 20%, #a5b4fc 60%, #f472b6 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-p { font-size: 16px; color: #a1a1aa; max-width: 680px; margin: 0 auto 18px; }
+    .hero-btns { display: flex; gap: 12px; justify-content: center; }
+    .h-btn-p { padding: 11px 26px; border-radius: 10px; font-weight: 800; font-size: 14px; background: linear-gradient(90deg, #6366f1, #ec4899); color: #fff; }
+    .h-btn-s { padding: 11px 26px; border-radius: 10px; font-weight: 700; font-size: 14px; border: 1px solid rgba(255,255,255,0.18); color: #e4e4e7; background: rgba(255,255,255,0.04); }
+
+    .bento-grid {
+      flex: 1; display: grid; grid-template-columns: 1.35fr 1fr 1fr; grid-template-rows: 1fr 1fr;
+      gap: 14px; min-height: 0;
+    }
+    .b-card {
+      background: rgba(24,24,27,0.78); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .b-card.tall { grid-row: span 2; background: linear-gradient(160deg, rgba(49,46,129,0.55), rgba(24,24,27,0.92)); }
+    .b-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .b-card p { font-size: 13px; color: #a1a1aa; line-height: 1.5; }
+    .mock-code {
+      background: #0d1117; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px;
+      font-family: ui-monospace, monospace; font-size: 12px; color: #7ee787; line-height: 1.65; margin-top: 12px;
+    }
+    .mock-code .kw { color: #ff7b72; } .mock-code .fn { color: #d2a8ff; } .mock-code .str { color: #a5d6ff; }
+    .big-num { font-size: 40px; font-weight: 900; background: linear-gradient(90deg, #34d399, #22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .price-pill { font-size: 32px; font-weight: 900; color: #fbbf24; }
+
+    /* ================= VIEW 3: ANALYTICS & COHORT WORKBENCH ================= */
+    #view3 { background: #f1f5f9; color: #0f172a; flex-direction: row !important; }
+    .ana-sidebar {
+      width: 220px; flex-shrink: 0; background: #0f172a; color: #e2e8f0; padding: 20px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .ana-logo { font-size: 17px; font-weight: 900; color: #fff; margin-bottom: 18px; padding: 0 10px; }
+    .ana-item { padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #94a3b8; }
+    .ana-item.active { background: #2563eb; color: #fff; }
+    .ana-main { flex: 1; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .ana-top { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .ana-top h2 { font-size: 20px; font-weight: 900; color: #0f172a; }
+    .ana-filters { display: flex; gap: 8px; }
+    .ana-chip { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; color: #334155; }
+    .ana-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    .ana-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex-shrink: 0; }
+    .a-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
+    .a-kpi .t { font-size: 12px; color: #64748b; font-weight: 600; }
+    .a-kpi .v { font-size: 26px; font-weight: 900; color: #0f172a; margin: 4px 0; }
+    .a-kpi .d { font-size: 11.5px; font-weight: 700; color: #059669; }
+    .a-kpi .d.warn { color: #d97706; }
+
+    .ana-row { flex: 1; display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; min-height: 0; }
+    .a-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; min-height: 0; }
+    .a-card h3 { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
+
+    .heatmap { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 11.5px; flex: 1; }
+    .heatmap th { color: #64748b; font-weight: 700; text-align: center; }
+    .heatmap td { text-align: center; border-radius: 5px; font-weight: 700; color: #fff; padding: 6px 2px; }
+    .heatmap td.lbl { color: #334155; background: transparent; text-align: left; }
+
+    .ana-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ana-table th { text-align: left; padding: 7px 10px; background: #f8fafc; color: #475569; border-bottom: 1px solid #e2e8f0; }
+    .ana-table td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+  </style>
+</head>
+<body>
+  <nav class="switcher" id="switcherBar">
+    <button class="sw-btn active" data-v="1">案例1：可视化大数据大屏</button>
+    <button class="sw-btn" data-v="2">案例2：响应式官网/期末网页</button>
+    <button class="sw-btn" data-v="3">案例3：Python数据分析看板</button>
+    <a class="sw-cta" href="https://afdian.com/a/snapcraft2026" target="_blank" rel="noopener">联系定制报价</a>
+  </nav>
+
+  <!-- ================= VIEW 1: BIG SCREEN ================= -->
+  <section id="view1" class="view active">
+    <header class="hud-header">
+      <div class="hud-badges">
+        <span class="hud-pill">● 实时同步 ONLINE</span>
+        <span class="hud-pill">全国 34 节点</span>
+      </div>
+      <div class="hud-title">2026 企业年度经营与区域实时态势大屏</div>
+      <div class="hud-clock" id="hudClock">2026-12-25 20:20:00</div>
+    </header>
+
+    <div class="hud-grid">
+      <!-- Left Column -->
+      <div class="hud-col">
+        <div class="hud-card" style="flex: 0.95;">
+          <div class="hud-card-title">年度核心目标达成率 <span class="sub">REAL-TIME</span></div>
+          <div class="gauge-row">
+            <div class="gauge-item">
+              <canvas id="gauge1" width="120" height="120"></canvas>
+              <div class="gauge-label">营收目标达成</div>
+            </div>
+            <div class="gauge-item">
+              <canvas id="gauge2" width="120" height="120"></canvas>
+              <div class="gauge-label">客户留存率</div>
+            </div>
+          </div>
+        </div>
+        <div class="hud-card" style="flex: 1.25;">
+          <div class="hud-card-title">大区业绩贡献排行 TOP 6 <span class="sub">万元</span></div>
+          <div class="bar-list" id="regionBars"></div>
+        </div>
+      </div>
+
+      <!-- Center Column -->
+      <div class="hud-col">
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-lbl">年度累计 GMV</div><div class="kpi-val">¥1.28亿</div><div class="kpi-delta">▲ +38.4% 同比</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">活跃付费企业</div><div class="kpi-val">48,920</div><div class="kpi-delta">▲ +24.1% 同比</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">漏斗平均转化</div><div class="kpi-val">18.7%</div><div class="kpi-delta">▲ +3.2 pts</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">项目准时交付</div><div class="kpi-val">99.4%</div><div class="kpi-delta">● SLA 达标</div></div>
+        </div>
+        <div class="hud-card" style="flex: 1.25;">
+          <div class="hud-card-title">全国核心节点调度网络态势 <span class="sub">TOPOLOGY</span></div>
+          <canvas id="networkCanvas" class="canvas-fill"></canvas>
+        </div>
+        <div class="hud-card" style="flex: 1;">
+          <div class="hud-card-title">近 12 个月营收与净利润双趋势 <span class="sub">单位：万元</span></div>
+          <canvas id="trendCanvas" class="canvas-fill"></canvas>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="hud-col">
+        <div class="hud-card" style="flex: 1;">
+          <div class="hud-card-title">核心业务板块占比 <span class="sub">SHARE</span></div>
+          <canvas id="donutCanvas" class="canvas-fill"></canvas>
+        </div>
+        <div class="hud-card" style="flex: 1.2;">
+          <div class="hud-card-title">最新签约订单实时监控 <span class="sub">STREAM</span></div>
+          <table class="order-table">
+            <thead><tr><th>客户/区域</th><th>模块</th><th>金额</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td>华东 · 智联科技</td><td>BI大屏</td><td>¥68,000</td><td><span class="tag-ok">已交付</span></td></tr>
+              <tr><td>华南 · 鹏程数科</td><td>年度看板</td><td>¥42,500</td><td><span class="tag-ok">已交付</span></td></tr>
+              <tr><td>华北 · 星河能源</td><td>数据清洗</td><td>¥31,200</td><td><span class="tag-ok">运行中</span></td></tr>
+              <tr><td>西南 · 锦城医械</td><td>可视化报表</td><td>¥26,800</td><td><span class="tag-ok">已交付</span></td></tr>
+              <tr><td>华中 · 江城制造</td><td>预测模型</td><td>¥54,000</td><td><span class="tag-ok">运行中</span></td></tr>
+              <tr><td>华东 · 申城零售</td><td>销售大屏</td><td>¥39,600</td><td><span class="tag-ok">已交付</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 2: MODERN BENTO WEBSITE ================= -->
+  <section id="view2" class="view">
+    <nav class="bento-nav">
+      <div class="bento-brand"><span class="bento-dot"></span>NovaFlow AI</div>
+      <div class="bento-links"><span>产品特性</span><span>性能基准</span><span>解决方案</span><span>开发者文档</span></div>
+      <div class="bento-cta">立即免费试用</div>
+    </nav>
+    <div class="hero-block">
+      <div class="hero-chip">✨ 2026 全新架构发布 · 零延迟响应</div>
+      <h1 class="hero-h1">为下一代团队打造的智能工作流引擎</h1>
+      <p class="hero-p">极简暗黑玻璃拟态设计，全栈响应式自适应桌面端与移动端，内置高转化产品展示、代码预览与动态数据模块，开箱即用于品牌官网与计算机期末大作业。</p>
+      <div class="hero-btns">
+        <div class="h-btn-p">开始构建 →</div>
+        <div class="h-btn-s">查看在线演示</div>
+      </div>
+    </div>
+    <div class="bento-grid">
+      <div class="b-card tall">
+        <div>
+          <h3>极速 API 与组件编排</h3>
+          <p>原生模块化封装，无需繁杂依赖即可跑出丝滑动画与高颜值交互界面。</p>
+          <div class="mock-code">
+            <div><span class="kw">import</span> { createPipeline } <span class="kw">from</span> <span class="str">'@novaflow/core'</span></div>
+            <div>&nbsp;</div>
+            <div><span class="kw">const</span> flow = <span class="fn">createPipeline</span>({</div>
+            <div>&nbsp;&nbsp;mode: <span class="str">'realtime-stream'</span>,</div>
+            <div>&nbsp;&nbsp;latency: <span class="str">'12ms'</span>,</div>
+            <div>&nbsp;&nbsp;responsive: <span class="kw">true</span>,</div>
+            <div>})</div>
+            <div>&nbsp;</div>
+            <div><span class="kw">await</span> flow.<span class="fn">deploy</span>({ region: <span class="str">'global-edge'</span> })</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#818cf8;font-weight:700;">● 100% 原生 HTML5 / CSS3 / JS 可直接双击运行</div>
+      </div>
+      <div class="b-card">
+        <h3>Lighthouse 满分性能</h3>
+        <div class="big-num">99.8%</div>
+        <p>首屏秒开渲染，告别臃肿卡顿模板。</p>
+      </div>
+      <div class="b-card">
+        <h3>灵活套餐卡片组件</h3>
+        <div class="price-pill">¥199 <span style="font-size:13px;color:#a1a1aa;">/ 项目起</span></div>
+        <p>支持深浅色切换、多端适配与完整源码交付。</p>
+      </div>
+      <div class="b-card">
+        <h3>全端响应式布局</h3>
+        <p>Flexbox + CSS Grid 精密排版，完美兼容手机、平板、笔记本与超宽显示器。</p>
+      </div>
+      <div class="b-card">
+        <h3>多页面路由与表单</h3>
+        <p>内置登录注册弹窗、联系表单校验、数据图表与导航吸顶动效，答辩展示稳拿高分。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 3: PYTHON / DATA ANALYTICS WORKBENCH ================= -->
+  <section id="view3" class="view">
+    <aside class="ana-sidebar">
+      <div class="ana-logo">📊 DataPulse BI</div>
+      <div class="ana-item active">全域经营总览</div>
+      <div class="ana-item">用户留存热力图</div>
+      <div class="ana-item">渠道转化漏斗</div>
+      <div class="ana-item">异常订单清洗</div>
+      <div class="ana-item">导出 Excel 报表</div>
+      <div style="margin-top:auto;font-size:11.5px;color:#64748b;padding:10px;">Python Pandas 清洗 +<br>ECharts / Canvas 前端可视化</div>
+    </aside>
+    <main class="ana-main">
+      <div class="ana-top">
+        <h2>多维用户增长与留存数据分析工作台</h2>
+        <div class="ana-filters">
+          <div class="ana-chip">近 7 天</div>
+          <div class="ana-chip active">2026 Q4 季度</div>
+          <div class="ana-chip">导出 CSV / PNG</div>
+        </div>
+      </div>
+      <div class="ana-kpis">
+        <div class="a-kpi"><div class="t">总样本记录数</div><div class="v">142,850</div><div class="d">已清洗 1,240 条脏数据</div></div>
+        <div class="a-kpi"><div class="t">季度总营收</div><div class="v">¥3.46M</div><div class="d">▲ +29.4% 环比增长</div></div>
+        <div class="a-kpi"><div class="t">平均客单价</div><div class="v">¥286.4</div><div class="d">▲ +12.1% 环比提升</div></div>
+        <div class="a-kpi"><div class="t">30 日留存率</div><div class="v">42.8%</div><div class="d warn">● 高于行业均值 8.3%</div></div>
+      </div>
+      <div class="ana-row">
+        <div class="a-card">
+          <h3>各月销售额柱状分布与增长趋势（复合图表）</h3>
+          <canvas id="comboCanvas" class="canvas-fill"></canvas>
+        </div>
+        <div class="a-card">
+          <h3>新用户 Cohort 周留存热力矩阵</h3>
+          <table class="heatmap" id="heatmapTable"></table>
+        </div>
+      </div>
+      <div class="a-card" style="flex:0 0 155px;">
+        <h3>渠道 ROI 综合评估汇总表</h3>
+        <table class="ana-table">
+          <thead><tr><th>投放渠道</th><th>获客数</th><th>转化率</th><th>客单价</th><th>总收入</th><th>ROI</th></tr></thead>
+          <tbody>
+            <tr><td><strong>自然搜索 (SEO)</strong></td><td>12,480</td><td>6.8%</td><td>¥312</td><td>¥264,700</td><td style="color:#059669;font-weight:800;">5.4x</td></tr>
+            <tr><td><strong>小红书图文矩阵</strong></td><td>18,920</td><td>4.9%</td><td>¥258</td><td>¥239,190</td><td style="color:#059669;font-weight:800;">4.1x</td></tr>
+            <tr><td><strong>知乎专栏长尾</strong></td><td>8,640</td><td>5.5%</td><td>¥294</td><td>¥139,710</td><td style="color:#059669;font-weight:800;">3.8x</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const clean = params.get("clean") === "1";
+    if (clean) document.getElementById("switcherBar").classList.add("hidden");
+
+    function setView(v) {
+      document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".sw-btn").forEach(b => b.classList.toggle("active", b.dataset.v === String(v)));
+      const t = document.getElementById("view" + v);
+      if (t) t.classList.add("active");
+      setTimeout(() => { drawAll(); }, 30);
+    }
+    document.querySelectorAll(".sw-btn").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+
+    // Clock
+    function tickClock() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      document.getElementById("hudClock").textContent =
+        `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+    tickClock(); setInterval(tickClock, 1000);
+
+    // Region bars
+    const regions = [
+      ["华东大区", 4280, 96], ["华南大区", 3610, 82], ["华北大区", 2940, 68],
+      ["西南大区", 2180, 52], ["华中大区", 1840, 44], ["西北大区", 1120, 29]
+    ];
+    document.getElementById("regionBars").innerHTML = regions.map(([n,v,p]) =>
+      `<div class="bar-row"><div class="bar-meta"><span>${n}</span><strong>${v.toLocaleString()}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div></div>`
+    ).join("");
+
+    // Gauge drawing
+    function drawGauge(id, pct, color) {
+      const c = document.getElementById(id); if (!c) return;
+      const ctx = c.getContext("2d"); ctx.clearRect(0,0,120,120);
+      ctx.lineWidth = 10; ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.beginPath(); ctx.arc(60,60,46,0,Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineCap = "round";
+      ctx.shadowColor = color; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(60,60,46,-Math.PI/2, -Math.PI/2 + Math.PI*2*(pct/100)); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.font = "900 22px ui-monospace, monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(pct + "%", 60, 61);
+    }
+
+    function fitCanvas(c) {
+      const r = c.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return null;
+      const dpr = window.devicePixelRatio || 1;
+      c.width = r.width * dpr; c.height = r.height * dpr;
+      const ctx = c.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+      return { ctx, w: r.width, h: r.height };
+    }
+
+    function drawNetwork() {
+      const c = document.getElementById("networkCanvas"); const info = fitCanvas(c); if (!info) return;
+      const { ctx, w, h } = info;
+      ctx.clearRect(0,0,w,h);
+      // Grid dots
+      ctx.fillStyle = "rgba(0,240,255,0.12)";
+      for (let x=18; x<w; x+=26) for (let y=18; y<h; y+=26) ctx.fillRect(x,y,2,2);
+
+      const nodes = [
+        { name:"北京", x:w*0.56, y:h*0.26, r:9, c:"#38bdf8" },
+        { name:"上海", x:w*0.74, y:h*0.52, r:12, c:"#00f0ff" },
+        { name:"深圳", x:w*0.60, y:h*0.78, r:10, c:"#10b981" },
+        { name:"成都", x:w*0.30, y:h*0.58, r:9, c:"#a78bfa" },
+        { name:"武汉", x:w*0.52, y:h*0.54, r:8, c:"#fbbf24" },
+        { name:"西安", x:w*0.38, y:h*0.34, r:8, c:"#f472b6" },
+        { name:"杭州", x:w*0.78, y:h*0.66, r:7, c:"#38bdf8" },
+        { name:"沈阳", x:w*0.72, y:h*0.18, r:7, c:"#60a5fa" }
+      ];
+      const links = [[1,0],[1,2],[1,4],[1,6],[0,5],[0,7],[4,3],[4,2],[3,5],[2,6]];
+      links.forEach(([a,b]) => {
+        const na=nodes[a], nb=nodes[b];
+        ctx.strokeStyle = "rgba(0,240,255,0.45)"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(na.x,na.y);
+        const mx=(na.x+nb.x)/2, my=(na.y+nb.y)/2 - 22;
+        ctx.quadraticCurveTo(mx,my,nb.x,nb.y); ctx.stroke();
+        // Pulse dot
+        ctx.fillStyle = "#fff"; ctx.beginPath();
+        ctx.arc((mx*0.5+na.x*0.25+nb.x*0.25),(my*0.5+na.y*0.25+nb.y*0.25),3,0,Math.PI*2); ctx.fill();
+      });
+      nodes.forEach(n => {
+        const g = ctx.createRadialGradient(n.x,n.y,2,n.x,n.y,n.r*3);
+        g.addColorStop(0, n.c); g.addColorStop(1, "transparent");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x,n.y,n.r*3,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(n.x,n.y,n.r*0.55,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#e2f1ff"; ctx.font = "700 12px Microsoft YaHei, sans-serif";
+        ctx.fillText(n.name, n.x + n.r + 4, n.y + 4);
+      });
+    }
+
+    function drawTrend() {
+      const c = document.getElementById("trendCanvas"); const info = fitCanvas(c); if (!info) return;
+      const { ctx, w, h } = info;
+      ctx.clearRect(0,0,w,h);
+      const padL=36, padR=16, padT=16, padB=24;
+      const cw=w-padL-padR, ch=h-padT-padB;
+      const rev=[42,48,51,58,64,60,72,79,85,92,98,112];
+      const pro=[18,21,23,28,31,29,37,42,46,51,56,66];
+      const months=["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+
+      for (let i=0;i<=4;i++){
+        const y=padT+(ch/4)*i;
+        ctx.strokeStyle="rgba(255,255,255,0.08)"; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(w-padR,y); ctx.stroke();
+        ctx.fillStyle="#64748b"; ctx.font="600 10px ui-monospace"; ctx.fillText(String(120-i*30), 4, y+4);
+      }
+      function drawSeries(data, stroke, fillA) {
+        ctx.beginPath();
+        data.forEach((v,i)=>{
+          const x=padL+(i/(data.length-1))*cw;
+          const y=padT+ch-(v/120)*ch;
+          if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        });
+        ctx.strokeStyle=stroke; ctx.lineWidth=2.5; ctx.stroke();
+        ctx.lineTo(padL+cw, padT+ch); ctx.lineTo(padL, padT+ch); ctx.closePath();
+        const gr=ctx.createLinearGradient(0,padT,0,padT+ch);
+        gr.addColorStop(0, fillA); gr.addColorStop(1, "transparent");
+        ctx.fillStyle=gr; ctx.fill();
+      }
+      drawSeries(rev, "#00f0ff", "rgba(0,240,255,0.28)");
+      drawSeries(pro, "#10b981", "rgba(16,185,129,0.26)");
+      ctx.fillStyle="#94a3b8"; ctx.font="600 10.5px Microsoft YaHei";
+      months.forEach((m,i)=>{
+        const x=padL+(i/(months.length-1))*cw;
+        ctx.textAlign="center"; ctx.fillText(m, x, h-6);
+      });
+    }
+
+    function drawDonut() {
+      const c = document.getElementById("donutCanvas"); const info = fitCanvas(c); if (!info) return;
+      const { ctx, w, h } = info;
+      ctx.clearRect(0,0,w,h);
+      const cx=w*0.38, cy=h*0.5, r=Math.min(w*0.28, h*0.38);
+      const segs = [
+        ["数据大屏", 38, "#00f0ff"], ["定制官网", 26, "#6366f1"],
+        ["Python报表", 22, "#10b981"], ["自动化脚本", 14, "#fbbf24"]
+      ];
+      let ang=-Math.PI/2;
+      segs.forEach(([lbl,pct,col],i)=>{
+        const da=(pct/100)*Math.PI*2;
+        ctx.beginPath(); ctx.arc(cx,cy,r,ang,ang+da-0.05);
+        ctx.lineWidth=18; ctx.strokeStyle=col; ctx.stroke();
+        ang+=da;
+        const lx=w*0.70, ly=h*0.26+i*28;
+        ctx.fillStyle=col; ctx.fillRect(lx,ly-9,10,10);
+        ctx.fillStyle="#e2f1ff"; ctx.font="700 12px Microsoft YaHei";
+        ctx.textAlign="left"; ctx.fillText(`${lbl} ${pct}%`, lx+16, ly);
+      });
+      ctx.fillStyle="#fff"; ctx.font="900 16px ui-monospace"; ctx.textAlign="center";
+      ctx.fillText("100%", cx, cy+5);
+    }
+
+    function drawCombo() {
+      const c = document.getElementById("comboCanvas"); const info = fitCanvas(c); if (!info) return;
+      const { ctx, w, h } = info;
+      ctx.clearRect(0,0,w,h);
+      const padL=36, padR=16, padT=18, padB=26;
+      const cw=w-padL-padR, ch=h-padT-padB;
+      const vals=[38,44,41,53,61,58,69,76,84,91];
+      const lbls=["3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+      for(let i=0;i<=4;i++){
+        const y=padT+(ch/4)*i;
+        ctx.strokeStyle="#e2e8f0"; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(w-padR,y); ctx.stroke();
+        ctx.fillStyle="#64748b"; ctx.font="600 10px sans-serif"; ctx.fillText(String(100-i*25), 6, y+4);
+      }
+      const bw=cw/vals.length*0.56;
+      vals.forEach((v,i)=>{
+        const x=padL+(i+0.5)*(cw/vals.length)-bw/2;
+        const bh=(v/100)*ch;
+        const gr=ctx.createLinearGradient(0,padT+ch-bh,0,padT+ch);
+        gr.addColorStop(0,"#2563eb"); gr.addColorStop(1,"#60a5fa");
+        ctx.fillStyle=gr; ctx.fillRect(x,padT+ch-bh,bw,bh);
+        ctx.fillStyle="#475569"; ctx.font="600 11px Microsoft YaHei"; ctx.textAlign="center";
+        ctx.fillText(lbls[i], x+bw/2, h-7);
+      });
+      ctx.beginPath();
+      vals.forEach((v,i)=>{
+        const x=padL+(i+0.5)*(cw/vals.length);
+        const y=padT+ch-((v+4)/100)*ch;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.strokeStyle="#f59e0b"; ctx.lineWidth=3; ctx.stroke();
+    }
+
+    function buildHeatmap() {
+      const rows = [
+        ["W1", [100,68,54,48,44]], ["W2", [100,72,59,51,46]],
+        ["W3", [100,65,52,45,41]], ["W4", [100,75,62,55,49]],
+        ["W5", [100,78,64,58,52]]
+      ];
+      let html = "<thead><tr><th>队列</th><th>D1</th><th>D7</th><th>D14</th><th>D21</th><th>D30</th></tr></thead><tbody>";
+      rows.forEach(([w,arr])=>{
+        html += `<tr><td class="lbl">${w}</td>` + arr.map(v=>{
+          const bg = v>=80?"#1d4ed8":v>=65?"#2563eb":v>=55?"#3b82f6":v>=48?"#60a5fa":"#93c5fd";
+          return `<td style="background:${bg}">${v}%</td>`;
+        }).join("") + "</tr>";
+      });
+      document.getElementById("heatmapTable").innerHTML = html + "</tbody>";
+    }
+
+    function drawAll() {
+      drawGauge("gauge1", 94.6, "#00f0ff");
+      drawGauge("gauge2", 88.2, "#10b981");
+      drawNetwork(); drawTrend(); drawDonut(); drawCombo();
+    }
+    buildHeatmap();
+    window.addEventListener("resize", drawAll);
+    setView(params.get("view") || "1");
+  </script>
+</body>
+</html>
