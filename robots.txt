@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wzh6149-droid.github.io/snapcraft-studio/sitemap.xml

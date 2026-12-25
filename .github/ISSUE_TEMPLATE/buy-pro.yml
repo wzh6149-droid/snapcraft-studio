@@ -1,0 +1,35 @@
+name: Buy Lifetime PRO License / 购买永久专业版
+description: Request a Lifetime PRO activation key (¥19.9 / $14.90 one-time, zero subscriptions)
+title: "[PRO Order] Lifetime License Key Request"
+labels: ["pro-order"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for supporting **SnapCraft Studio / 灵镜工坊**!
+        - **China Early-Bird Lifetime**: `¥19.9` (one-time)
+        - **Global Early-Bird Lifetime**: `$14.90` (one-time)
+        - Includes `2x (4K)` & `3x` export, badge removal, custom `@handle` watermark, and batch carousel export.
+        - **Please do NOT post sensitive passwords or payment card numbers in public issues.**
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region & Preferred Payment / 地区与偏好方式
+      options:
+        - "China / 国内 (¥19.9 - 闲鱼 / 支付宝 / 微信)"
+        - "Global / 海外 ($14.90 - PayPal / Gumroad / Lemon Squeezy)"
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Delivery Handle / 接收卡密方式（邮箱 / 微信号 / Telegram / X）
+      description: Leave a contact handle where we can send your private `SC1.` license key.
+      placeholder: "e.g. you@example.com or @handle"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Optional Notes / 备注（可选）
+      placeholder: "Any feature requests, team bulk discount inquiry, or questions..."

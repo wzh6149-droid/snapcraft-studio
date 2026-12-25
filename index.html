@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>灵镜工坊 SnapCraft Studio — 高颜值截图美化 · 小红书卡片 · 代码海报工坊</title>
+  <meta name="description" content="100% 本地零上传的高颜值截图美化、小红书/社媒多图轮播卡片与代码海报生成工具。支持马赛克打码、步骤标注、4K导出、批量出图。" />
+  <meta property="og:title" content="SnapCraft Studio / 灵镜工坊 — Visual Marketing & Screenshot Studio" />
+  <meta property="og:description" content="Turn raw screenshots, notes, and code into viral social visuals in seconds. 100% local, zero uploads." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 14L11 11L13.5 13.5L16.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="8.5" r="1.4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" data-i18n="brandName">灵镜工坊</span>
+          <span class="brand-sub">SnapCraft</span>
+        </div>
+        <button id="planBadgeBtn" class="plan-badge free" title="Click to activate or manage Pro">FREE</button>
+      </div>
+
+      <nav class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="screenshot" role="tab" aria-selected="true">
+          <span class="tab-ico">▣</span>
+          <span data-i18n="modeScreenshot">截图美化</span>
+        </button>
+        <button class="mode-tab" data-mode="carousel" role="tab" aria-selected="false">
+          <span class="tab-ico">▤</span>
+          <span data-i18n="modeCarousel">社媒卡片</span>
+        </button>
+        <button class="mode-tab" data-mode="code" role="tab" aria-selected="false">
+          <span class="tab-ico">&lt;/&gt;</span>
+          <span data-i18n="modeCode">代码海报</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <a id="extDownloadBtn" href="#" target="_blank" rel="noopener" class="btn-ghost" data-i18n="downloadExt">下载插件</a>
+        <button id="langToggleBtn" class="btn-ghost" title="Switch language">EN</button>
+        <button id="upgradeBtn" class="btn-pro-cta" data-i18n="upgradeBtn">升级 PRO</button>
+        <button id="copyBtn" class="btn-secondary" data-i18n="copyPng">复制图片</button>
+        <button id="exportBtn" class="btn-primary" data-i18n="exportPng">导出 PNG</button>
+      </div>
+    </header>
+
+    <!-- Main Studio Layout -->
+    <main class="studio-body">
+      <!-- Left Inspector Panel -->
+      <aside class="inspector">
+        <!-- Screenshot Mode Controls -->
+        <section id="panel-screenshot" class="inspector-panel active">
+          <div class="panel-group">
+            <div class="group-header">
+              <span data-i18n="sourceImage">图片源</span>
+              <span class="hint-chip">Ctrl+V</span>
+            </div>
+            <div class="source-buttons">
+              <label class="btn-upload" for="imageFileInput" data-i18n="uploadImg">上传截图</label>
+              <input id="imageFileInput" type="file" accept="image/*" hidden />
+              <button id="resetDemoBtn" class="btn-mini" data-i18n="loadDemo">示例图</button>
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="annotations">标注与打码</span></div>
+            <div class="tool-grid">
+              <button class="tool-btn active" data-tool="none" data-i18n="toolSelect">浏览</button>
+              <button class="tool-btn" data-tool="step" data-i18n="toolStep">① 步骤</button>
+              <button class="tool-btn" data-tool="arrow" data-i18n="toolArrow">↗ 箭头</button>
+              <button class="tool-btn" data-tool="box" data-i18n="toolBox">▭ 框选</button>
+              <button class="tool-btn" data-tool="mosaic" data-i18n="toolMosaic">▦ 打码</button>
+              <button class="tool-btn" data-tool="text" data-i18n="toolText">T 标签</button>
+            </div>
+            <div class="tool-options">
+              <input id="annotationTextInput" type="text" class="text-input" placeholder="标签文字..." value="核心亮点" />
+              <input id="annotationColorInput" type="color" class="color-picker" value="#ff4d6d" title="Annotation color" />
+              <button id="undoAnnotationBtn" class="btn-mini" data-i18n="undo">撤销</button>
+              <button id="clearAnnotationsBtn" class="btn-mini danger" data-i18n="clear">清空</button>
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="windowFrame">窗口外壳</span></div>
+            <div class="chip-grid" id="frameGrid">
+              <button class="chip active" data-frame="macos-dark" data-i18n="frameMacDark">macOS 暗</button>
+              <button class="chip" data-frame="macos-light" data-i18n="frameMacLight">macOS 亮</button>
+              <button class="chip" data-frame="browser-url" data-i18n="frameBrowser">浏览器</button>
+              <button class="chip" data-frame="glass" data-i18n="frameGlass">毛玻璃</button>
+              <button class="chip" data-frame="phone" data-i18n="framePhone">手机壳</button>
+              <button class="chip" data-frame="none" data-i18n="frameNone">无边框</button>
+            </div>
+            <input id="browserUrlInput" type="text" class="text-input mt-6" value="snapcraft.studio/workspace" placeholder="URL address bar" />
+          </div>
+
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="aspectRatio">画布比例</span></div>
+            <div class="chip-grid cols-5" id="ratioGrid">
+              <button class="chip active" data-ratio="auto">Auto</button>
+              <button class="chip" data-ratio="3:4">3:4</button>
+              <button class="chip" data-ratio="16:9">16:9</button>
+              <button class="chip" data-ratio="1:1">1:1</button>
+              <button class="chip" data-ratio="4:3">4:3</button>
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="styleParams">光影与参数</span></div>
+            <label class="slider-row">
+              <span data-i18n="padding">内边距</span>
+              <input id="paddingSlider" type="range" min="16" max="160" value="64" />
+              <span class="val" id="paddingVal">64</span>
+            </label>
+            <label class="slider-row">
+              <span data-i18n="radius">圆角</span>
+              <input id="radiusSlider" type="range" min="0" max="44" value="18" />
+              <span class="val" id="radiusVal">18</span>
+            </label>
+            <label class="slider-row">
+              <span data-i18n="shadow">阴影强度</span>
+              <input id="shadowSlider" type="range" min="0" max="100" value="60" />
+              <span class="val" id="shadowVal">60</span>
+            </label>
+            <label class="slider-row">
+              <span data-i18n="tilt">3D 倾角</span>
+              <input id="tiltSlider" type="range" min="-20" max="20" value="0" />
+              <span class="val" id="tiltVal">0</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Carousel Mode Controls -->
+        <section id="panel-carousel" class="inspector-panel">
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="presets">爆款模板预设</span></div>
+            <div class="chip-grid cols-3" id="carouselPresetGrid">
+              <button class="chip active" data-preset="sop" data-i18n="presetSop">搞钱SOP</button>
+              <button class="chip" data-preset="launch" data-i18n="presetLaunch">产品发布</button>
+              <button class="chip" data-preset="tips" data-i18n="presetTips">避坑清单</button>
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="cardTheme">卡片视觉风格</span></div>
+            <div class="chip-grid cols-3" id="carouselThemeGrid">
+              <button class="chip active" data-theme="aurora-glass" data-i18n="themeAurora">弥散玻璃</button>
+              <button class="chip" data-theme="apple-notes" data-i18n="themeNotes">备忘录风</button>
+              <button class="chip" data-theme="swiss-grid" data-i18n="themeSwiss">瑞士杂志</button>
+              <button class="chip" data-theme="bold-impact" data-i18n="themeBold">大字报</button>
+              <button class="chip" data-theme="cyber-dark" data-i18n="themeCyber">暗黑霓虹</button>
+              <button class="chip" data-theme="warm-editorial" data-i18n="themeWarm">暖调知识</button>
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <div class="group-header">
+              <span data-i18n="markdownContent">文案内容（--- 分页）</span>
+              <span id="slideCountChip" class="hint-chip">1/4</span>
+            </div>
+            <textarea id="carouselTextInput" class="code-textarea" rows="11" spellcheck="false"></textarea>
+            <div class="slide-nav-row">
+              <button id="prevSlideBtn" class="btn-mini" data-i18n="prevSlide">← 上一页</button>
+              <span id="slideIndicator" class="slide-indicator">01 / 04</span>
+              <button id="nextSlideBtn" class="btn-mini" data-i18n="nextSlide">下一页 →</button>
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="cardMeta">页脚署名</span></div>
+            <input id="cardAuthorInput" type="text" class="text-input" value="@SnapCraft Studio" />
+            <button id="exportAllSlidesBtn" class="btn-secondary full-w mt-6">
+              <span data-i18n="batchExport">批量导出全部卡片 PNG</span>
+              <span class="pro-mini-tag">PRO</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Code Poster Mode Controls -->
+        <section id="panel-code" class="inspector-panel">
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="codeTheme">代码主题</span></div>
+            <div class="chip-grid cols-2" id="codeThemeGrid">
+              <button class="chip active" data-ctheme="tokyo-night">Tokyo Night</button>
+              <button class="chip" data-ctheme="dracula">Dracula</button>
+              <button class="chip" data-ctheme="github-dark">GitHub Dark</button>
+              <button class="chip" data-ctheme="one-light">One Light</button>
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="codeSettings">文件与选项</span></div>
+            <div class="row-gap">
+              <input id="codeFilenameInput" type="text" class="text-input" value="license-verify.js" />
+              <select id="codeLangSelect" class="select-input">
+                <option value="js">JS / TS</option>
+                <option value="python">Python</option>
+                <option value="shell">Shell</option>
+                <option value="json">JSON</option>
+                <option value="sql">SQL</option>
+              </select>
+            </div>
+            <label class="check-row mt-6">
+              <input id="codeLineNumsCheck" type="checkbox" checked />
+              <span data-i18n="showLineNums">显示行号</span>
+            </label>
+          </div>
+
+          <div class="panel-group">
+            <div class="group-header"><span data-i18n="codeInputLabel">源代码</span></div>
+            <textarea id="codeInput" class="code-textarea" rows="12" spellcheck="false"></textarea>
+          </div>
+        </section>
+
+        <!-- Shared Background Picker -->
+        <section class="panel-group shared-section">
+          <div class="group-header">
+            <span data-i18n="background">背景与纹理</span>
+            <label class="check-inline">
+              <input id="grainToggle" type="checkbox" checked />
+              <span data-i18n="grain">胶片噪点</span>
+            </label>
+          </div>
+          <div class="swatch-grid" id="bgSwatchGrid"></div>
+        </section>
+
+        <!-- Shared Export & Watermark Settings -->
+        <section class="panel-group shared-section">
+          <div class="group-header"><span data-i18n="exportSettings">导出规格与水印</span></div>
+          <div class="chip-grid cols-3" id="scaleGrid">
+            <button class="chip active" data-scale="1">1x HD</button>
+            <button class="chip" data-scale="2">2x 4K <span class="lock-dot">★</span></button>
+            <button class="chip" data-scale="3"><span data-i18n="scale3x">3x 超清</span> <span class="lock-dot">★</span></button>
+          </div>
+          <label class="check-row mt-6">
+            <input id="hideWatermarkCheck" type="checkbox" />
+            <span data-i18n="removeWatermark">去除官方角标</span>
+            <span class="pro-mini-tag">PRO</span>
+          </label>
+          <input id="customWatermarkInput" type="text" class="text-input mt-6" placeholder="@你的自定义水印 (PRO)" />
+        </section>
+      </aside>
+
+      <!-- Live Canvas Stage -->
+      <section class="stage" id="dropStage">
+        <div class="stage-bg-grid"></div>
+        <div class="canvas-wrapper">
+          <canvas id="studioCanvas"></canvas>
+        </div>
+        <div class="stage-status">
+          <span id="canvasDimLabel">1200 × 800 px</span>
+          <span class="dot-sep">·</span>
+          <span id="stageHint" data-i18n="stageHint">支持 Ctrl+V 粘贴截图 · 拖拽图片上传 · 100% 本地处理零上传</span>
+        </div>
+        <div class="drop-overlay" id="dropOverlay">
+          <div class="drop-box" data-i18n="dropHere">松开鼠标导入图片</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Pro Upgrade & License Key Activation Modal -->
+  <div id="proModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal-card">
+      <button id="closeProModalBtn" class="modal-close" aria-label="Close">×</button>
+      <div class="modal-eyebrow">SNAPCRAFT PRO · LIFETIME LICENSE</div>
+      <h2 id="proModalTitle" data-i18n="modalTitle">解锁永久专业版</h2>
+      <p class="modal-subtitle" data-i18n="modalSubtitle">一次买断 · 永久离线验证 · 零订阅套路 · 无隐私上传</p>
+
+      <div class="pricing-strip">
+        <div class="price-box">
+          <span class="price-tag" id="modalPriceTag">¥19.9</span>
+          <span class="price-orig" id="modalPriceOrig">¥59</span>
+          <span class="price-note" data-i18n="priceNote">早鸟买断价</span>
+        </div>
+        <ul class="benefit-list">
+          <li data-i18n="ben1">✓ 解锁 2x (4K) / 3x 超清无损导出</li>
+          <li data-i18n="ben2">✓ 移除 SnapCraft 官方角标水印</li>
+          <li data-i18n="ben3">✓ 添加个人 @账号 / 品牌定制水印</li>
+          <li data-i18n="ben4">✓ 一键批量导出全部社媒轮播卡片</li>
+        </ul>
+      </div>
+
+      <div id="checkoutActions" class="checkout-actions">
+        <a id="buyNowBtn" href="#" target="_blank" rel="noopener" class="btn-pro-cta full-w hidden" data-i18n="buyNow">立即购买获取激活码</a>
+      </div>
+
+      <div class="activate-box">
+        <label for="licenseKeyInput" class="activate-label" data-i18n="enterKeyLabel">输入激活卡密（SC1. 开头）：</label>
+        <div class="activate-row">
+          <input id="licenseKeyInput" type="text" class="text-input mono" placeholder="SC1.eyJpZCI6IlNDLTAwMDEi..." autocomplete="off" spellcheck="false" />
+          <button id="activateKeyBtn" class="btn-primary" data-i18n="activateBtn">立即激活</button>
+        </div>
+        <div id="licenseStatusMsg" class="license-status"></div>
+      </div>
+
+      <div id="activeProInfo" class="active-pro-info hidden">
+        <div class="active-pill">✓ <span data-i18n="proActivated">专业版已激活</span></div>
+        <div class="active-meta" id="activeKeyMeta"></div>
+        <button id="deactivateKeyBtn" class="btn-mini danger" data-i18n="deactivateBtn">解绑本机卡密</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
