@@ -523,7 +523,7 @@
       const c = document.getElementById("donutCanvas"); const info = fitCanvas(c); if (!info) return;
       const { ctx, w, h } = info;
       ctx.clearRect(0,0,w,h);
-      const cx=w*0.38, cy=h*0.5, r=Math.min(w*0.28, h*0.38);
+      const cx=w*0.5, cy=h*0.36, r=Math.min(w*0.24, h*0.26);
       const segs = [
         ["数据大屏", 38, "#00f0ff"], ["定制官网", 26, "#6366f1"],
         ["Python报表", 22, "#10b981"], ["自动化脚本", 14, "#fbbf24"]
@@ -532,14 +532,16 @@
       segs.forEach(([lbl,pct,col],i)=>{
         const da=(pct/100)*Math.PI*2;
         ctx.beginPath(); ctx.arc(cx,cy,r,ang,ang+da-0.05);
-        ctx.lineWidth=18; ctx.strokeStyle=col; ctx.stroke();
+        ctx.lineWidth=16; ctx.strokeStyle=col; ctx.stroke();
         ang+=da;
-        const lx=w*0.70, ly=h*0.26+i*28;
+        const colIdx = i % 2, rowIdx = Math.floor(i / 2);
+        const lx = colIdx === 0 ? w*0.06 : w*0.53;
+        const ly = h*0.76 + rowIdx*26;
         ctx.fillStyle=col; ctx.fillRect(lx,ly-9,10,10);
-        ctx.fillStyle="#e2f1ff"; ctx.font="700 12px Microsoft YaHei";
-        ctx.textAlign="left"; ctx.fillText(`${lbl} ${pct}%`, lx+16, ly);
+        ctx.fillStyle="#e2f1ff"; ctx.font="700 11.5px Microsoft YaHei";
+        ctx.textAlign="left"; ctx.fillText(`${lbl} ${pct}%`, lx+15, ly);
       });
-      ctx.fillStyle="#fff"; ctx.font="900 16px ui-monospace"; ctx.textAlign="center";
+      ctx.fillStyle="#fff"; ctx.font="900 15px ui-monospace"; ctx.textAlign="center";
       ctx.fillText("100%", cx, cy+5);
     }
 
