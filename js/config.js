@@ -16,7 +16,7 @@ export const CONFIG = {
   liveSiteUrl: "https://wzh6149-droid.github.io/snapcraft-studio/",
   repoUrl: "https://github.com/wzh6149-droid/snapcraft-studio",
   extensionDownloadUrl: "https://github.com/wzh6149-droid/snapcraft-studio/releases/latest/download/SnapCraft-Edge-Chrome-Extension-v1.0.0.zip",
-  checkoutUrlCN: "https://github.com/wzh6149-droid/snapcraft-studio/issues/new?template=buy-pro.yml&title=%5BPRO+%E8%B4%AD%E4%B9%B0%5D+%E7%94%B3%E8%AF%B7%E7%BB%88%E8%BA%AB%E6%BF%80%E6%B4%BB%E5%8D%A1%E5%AF%86",
+  checkoutUrlCN: "https://afdian.com/item/4395d638005611f2a27352540083324c",
   checkoutUrlGlobal: "https://github.com/wzh6149-droid/snapcraft-studio/issues/new?template=buy-pro.yml&title=%5BPRO+Order%5D+Lifetime+License+Key+Request",
   supportContact: "SnapCraft Studio Support",
   storageKeyLicense: "snapcraft_pro_license",

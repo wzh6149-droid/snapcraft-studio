@@ -5,7 +5,7 @@
 > **100% Local · Zero Server Uploads · Privacy-First Visual Marketing Studio**  
 > **100% 本地处理 · 零隐私上传 · 打开即用的全能视觉出图工坊**
 
-**[Launch Web App / 立即在线使用](https://wzh6149-droid.github.io/snapcraft-studio/)** · **[Download Extension v1.0.0 / 下载浏览器插件](https://github.com/wzh6149-droid/snapcraft-studio/releases/latest/download/SnapCraft-Edge-Chrome-Extension-v1.0.0.zip)** · **[Download Offline Package / 下载离线桌面包](https://github.com/wzh6149-droid/snapcraft-studio/releases/latest/download/SnapCraft-Offline-Pro-Package.zip)** · **[Get Lifetime PRO / 获取永久专业版](https://github.com/wzh6149-droid/snapcraft-studio/issues/new?template=buy-pro.yml)**
+**[Launch Web App / 立即在线使用](https://wzh6149-droid.github.io/snapcraft-studio/)** · **[Download Extension v1.0.0 / 下载浏览器插件](https://github.com/wzh6149-droid/snapcraft-studio/releases/latest/download/SnapCraft-Edge-Chrome-Extension-v1.0.0.zip)** · **[Download Offline Package / 下载离线桌面包](https://github.com/wzh6149-droid/snapcraft-studio/releases/latest/download/SnapCraft-Offline-Pro-Package.zip)** · **[Buy Lifetime PRO (¥19.9 微信/支付宝) / 购买永久专业版](https://afdian.com/item/4395d638005611f2a27352540083324c)**
 
 ---
 
